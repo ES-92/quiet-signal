@@ -130,6 +130,7 @@ Also unencrypted: app settings in `localStorage`, the language, the PIN and vaul
 
 - Exports (JSON/CSV/Markdown) are plaintext files; the vault does not apply to them.
 - If the vault is enabled but locked, reads return an empty list and writes throw `Encryption is locked.`
+- Locking the vault also empties the in-memory lists of `useQuoteStore` and `useBookStore` (`onVaultLocked` in `security.ts`), and a load that was still decrypting when the lock landed discards its result. Pages reload after unlocking because the lock screen unmounts them.
 - Bulk rewrites (enable, disable, key rotation) hold a write lock in `database.ts`: single writes wait until the rewrite has finished, and the rewrite waits for writes already in progress (within one tab).
 - There is no password recovery. A forgotten vault password means the encrypted entries are unreadable.
 

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { clearBooks, createBook, deleteBook, listBooks, updateBook, upsertBooks } from '../db/database'
 import type { Book, BookInput } from '../types/book'
+import { isEncryptionUnlocked, onVaultLocked } from '../services/security'
 import { useQuoteStore } from './useQuoteStore'
 
 interface BookStore {
@@ -19,7 +20,9 @@ export const useBookStore = create<BookStore>((set, get) => ({
   loading: true,
   loadBooks: async () => {
     // Like useQuoteStore: `loading` only covers the first load, reloads keep the current list visible.
-    set({ books: await listBooks(), loading: false })
+    const loaded = await listBooks()
+    // Like useQuoteStore: a lock during the load must not let decrypted rows back in.
+    set({ books: isEncryptionUnlocked() ? loaded : [], loading: false })
   },
   addBook: async (input) => {
     const book = await createBook(input)
@@ -59,3 +62,6 @@ export const useBookStore = create<BookStore>((set, get) => ({
     await get().loadBooks()
   }
 }))
+
+// Like useQuoteStore: decrypted books leave memory when the vault is locked.
+onVaultLocked(() => useBookStore.setState({ books: [], loading: true }))
