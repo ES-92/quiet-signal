@@ -5,6 +5,13 @@ All notable changes to Quiet Signal are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-18
+
+### Added
+- Absturzschutz (#59): Fehler in einer Seite zeigen einen ruhigen Hinweis mit „Neu laden“, statt die ganze App leer zu lassen; ein veralteter Seitenteil nach einem Update wird einmal automatisch neu geladen.
+- Speicher (#59): Sobald die Sammlung Einträge hat, bittet die App den Browser einmal um dauerhaften Speicher (und fragt nicht, wenn er schon dauerhaft ist).
+- Versionshinweise für 0.5.0 unter „Was ist neu“.
+
 ### Changed
 - Menü: Beim Öffnen springt der Fokus nicht mehr ins Suchfeld (keine aufpoppende Tastatur), sondern auf das Menü selbst; nur die aktuelle Seite ist als aktiv markiert und sieht nicht mehr aus wie die Erfassen-Taste.
 - Löschen vereinheitlicht: „Löschen“ auf der Detailseite legt den Eintrag jetzt wie auf Heute in den Papierkorb (mit Rückgängig) statt ihn nach Rückfrage endgültig zu löschen; endgültig gelöscht wird nur noch im Papierkorb.
@@ -15,6 +22,10 @@ All notable changes to Quiet Signal are documented here. Format loosely follows
 - README now leads with what Quiet Signal is for (collecting and revisiting quotes and thoughts for reflection) and why it was built.
 
 ### Fixed
+- Tresor (#59): Große Einträge (Fotos, Sprachaufnahmen) werden stückweise kodiert und lassen sich wieder verschlüsselt speichern.
+- Aufnahme (#59): Das Mikrofon wird freigegeben, wenn der Rekorder geschlossen wird; ein zweiter Tipp auf Start während des Öffnens wird ignoriert.
+- Erfassen (#59): Doppeltes Speichern ist gesperrt; schlägt das Speichern fehl, sagt die App das und behält den Text. Ein Fehler nur beim Neuladen gilt nicht mehr als Speicherfehler.
+- Import (#59): Importierte Datumsangaben werden geprüft und vereinheitlicht; ungültige gespeicherte Daten bringen die Datumslogik nicht mehr zum Absturz.
 - Menü: Auf schmalen Bildschirmen (320 px) werden Suchfeld und Schließen-Taste nicht mehr abgeschnitten.
 - Spanisch: Satzfragment in der Gestenübersicht ergänzt.
 - Klären: Der Hinweis nach ↓ lautet „In der Stille.“ wie die Taste, nicht „Ruht jetzt.“.
