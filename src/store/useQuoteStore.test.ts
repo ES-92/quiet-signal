@@ -1,8 +1,9 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { db, upsertQuotes } from '../db/database'
+import { db, listQuotes, upsertQuotes } from '../db/database'
 import { disableEncryptionRecord, enableEncryption, lockEncryption } from '../services/security'
 import type { ReviewSnapshot } from '../services/lifecycle'
+import { resetPersistentStorageRequest } from '../services/persistentStorage'
 import { makeQuote, resetFactories } from '../test/factories'
 import { useQuoteStore } from './useQuoteStore'
 
@@ -196,6 +197,20 @@ describe('lifecycle store actions', () => {
     expect(useQuoteStore.getState().quotes[0]).toMatchObject({ status: 'signal', snoozedUntil: '2026-01-05T05:00:00.000Z', activity: [] })
   })
 
+  it('undoRest returns a rested inbox entry to the inbox when asked to', async () => {
+    // Arrange
+    await seedLegacyQuote({ status: 'inbox', snoozedUntil: '2026-01-05T05:00:00.000Z' })
+    const restedAt = await useQuoteStore.getState().restQuote('legacy')
+    const rested = useQuoteStore.getState().quotes[0].status
+
+    // Act
+    await useQuoteStore.getState().undoRest('legacy', '2026-01-05T05:00:00.000Z', restedAt, 'inbox')
+
+    // Assert
+    expect(rested).toBe('rest')
+    expect(useQuoteStore.getState().quotes[0]).toMatchObject({ status: 'inbox', snoozedUntil: '2026-01-05T05:00:00.000Z', activity: [] })
+  })
+
   it('logs rest and wake when the status changes through saveQuote (edit form)', async () => {
     // Arrange
     await seedLegacyQuote({ status: 'signal' })
@@ -207,18 +222,6 @@ describe('lifecycle store actions', () => {
 
     // Assert
     expect(useQuoteStore.getState().quotes[0].activity?.map((event) => event.type)).toEqual(['rest', 'wake'])
-  })
-
-  it('does not log a browse-mode like', async () => {
-    // Arrange
-    await seedLegacyQuote()
-
-    // Act
-    await useQuoteStore.getState().likeQuote('legacy')
-    await useQuoteStore.getState().loadQuotes()
-
-    // Assert
-    expect(useQuoteStore.getState().quotes[0].activity).toBeUndefined()
   })
 
   it('returns undefined and writes nothing for an unknown id', async () => {
@@ -413,5 +416,54 @@ describe('lifecycle store actions', () => {
     expect(capped?.reviewIntervalDays).toBe(30)
     expect(again?.reviewIntervalDays).toBe(90)
     expect(again?.nextReviewAt).toBe('2027-06-01T06:00:00.000Z')
+  })
+})
+
+describe('dauerhafter Speicher', () => {
+  afterEach(() => {
+    Object.defineProperty(navigator, 'storage', { value: undefined, configurable: true })
+  })
+
+  it('bittet nach dem ersten erfolgreichen Speichern um dauerhaften Speicher', async () => {
+    // Arrange
+    resetPersistentStorageRequest()
+    const persist = vi.fn().mockResolvedValue(true)
+    Object.defineProperty(navigator, 'storage', { value: { persist }, configurable: true })
+    await useQuoteStore.getState().loadQuotes()
+    expect(persist).not.toHaveBeenCalled()
+
+    // Act
+    await useQuoteStore.getState().addQuote({ text: 'Erster', tags: [], favorite: false, status: 'inbox' } as never)
+
+    // Assert
+    expect(persist).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('addQuote bei fehlschlagendem Neuladen', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('meldet Erfolg, wenn nur das Neuladen nach dem Speichern scheitert', async () => {
+    // Arrange
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const orderBy = vi.spyOn(db.quotes, 'orderBy').mockImplementationOnce(() => {
+      throw new Error('reload failed')
+    })
+
+    // Act
+    const created = await useQuoteStore.getState().addQuote({ text: 'Gespeichert', tags: [], favorite: false, status: 'inbox' } as never)
+
+    // Assert
+    expect(created.text).toBe('Gespeichert')
+    expect(orderBy).toHaveBeenCalled()
+    orderBy.mockRestore()
+    expect((await listQuotes()).map((quote) => quote.text)).toEqual(['Gespeichert'])
+  })
+
+  it('wirft weiterhin, wenn das Speichern selbst scheitert', async () => {
+    vi.spyOn(db.quotes, 'add').mockRejectedValueOnce(new Error('QuotaExceededError'))
+    await expect(
+      useQuoteStore.getState().addQuote({ text: 'x', tags: [], favorite: false, status: 'inbox' } as never)
+    ).rejects.toThrow('QuotaExceededError')
   })
 })
