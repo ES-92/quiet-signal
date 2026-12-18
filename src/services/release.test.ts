@@ -42,12 +42,12 @@ describe('notesSince', () => {
     expect(notes.map((note) => note.version)).toContain('0.3.0')
   })
 
-  it('enthält 0.5.0 und 0.4.0 für die gesehene Version 0.3.0', () => {
+  it('enthält 0.5.1, 0.5.0 und 0.4.0 für die gesehene Version 0.3.0', () => {
     // Arrange / Act
     const notes = notesSince('0.3.0')
 
     // Assert
-    expect(notes.map((note) => note.version)).toEqual(['0.5.0', '0.4.0'])
+    expect(notes.map((note) => note.version)).toEqual(['0.5.1', '0.5.0', '0.4.0'])
   })
 
   it('enthält nichts für die aktuelle Version', () => {

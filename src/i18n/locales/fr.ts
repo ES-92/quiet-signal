@@ -176,6 +176,8 @@ export const fr: Record<keyof typeof en, string> = {
   release030Encryption: 'Chiffrement : activation et désactivation plus sûres, les entrées endommagées ne bloquent plus la bibliothèque et la sécurité du coffre chiffré est renforcée.',
   release030Deck: 'Corrections de la pile du jour : aucune carte n’est sautée après un rejet et l’annulation la ramène.',
   release030Capture: 'La saisie rapide conserve ton brouillon.',
+  release051LockNow: '« Verrouiller » verrouille aussi le coffre : il faut ensuite le code PIN et le mot de passe du coffre.',
+  release051Memory: 'Quand le coffre est verrouillé, les entrées déchiffrées disparaissent aussi de la mémoire.',
   release050Reliable: 'Plus stable : le coffre gère les grandes photos et les enregistrements, une erreur ne bloque plus toute l’appli et le micro est libéré après l’enregistrement.',
   release050Clarify: 'Clarifier : ↓ laisse une entrée au repos au lieu de la supprimer. On ne supprime qu’avec le bouton Supprimer, vers la corbeille, avec annulation.',
   release050Browse: 'Parcourir, c’est seulement regarder : rien n’est déplacé, compté ni mis au repos.',

@@ -176,6 +176,8 @@ export const es: Record<keyof typeof en, string> = {
   release030Encryption: 'Cifrado: activarlo y desactivarlo es más seguro, las entradas dañadas ya no bloquean la biblioteca y hay mejoras de seguridad para la bóveda cifrada.',
   release030Deck: 'Correcciones en la pila de hoy: no se salta ninguna tarjeta al descartar y deshacer la devuelve.',
   release030Capture: 'La captura rápida conserva tu borrador.',
+  release051LockNow: '«Bloquear ahora» también bloquea la bóveda: después hacen falta el PIN y la contraseña de la bóveda.',
+  release051Memory: 'Con la bóveda bloqueada, las entradas descifradas también desaparecen de la memoria.',
   release050Reliable: 'Más estable: la bóveda admite fotos y grabaciones grandes, un error ya no bloquea toda la app y el micrófono se libera tras grabar.',
   release050Clarify: 'Aclarar: ↓ deja una entrada en reposo en lugar de borrarla. Solo se borra con el botón de borrar, a la papelera y con deshacer.',
   release050Browse: 'Explorar es solo mirar: nada se mueve, se cuenta ni se deja en reposo.',

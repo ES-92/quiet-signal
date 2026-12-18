@@ -176,6 +176,8 @@ export const de: Record<keyof typeof en, string> = {
   release030Encryption: 'Verschlüsselung: sicheres Ein- und Ausschalten, beschädigte Einträge blockieren die Bibliothek nicht mehr und Sicherheitsverbesserungen für den verschlüsselten Tresor.',
   release030Deck: 'Korrekturen am Tagesstapel: Nach dem Verwerfen wird keine Karte übersprungen, und Rückgängig bringt die Karte zurück.',
   release030Capture: 'Die Schnellerfassung behält deinen Entwurf.',
+  release051LockNow: '„Jetzt sperren“ sperrt auch den Tresor: Danach braucht es die PIN und das Tresor-Passwort.',
+  release051Memory: 'Ist der Tresor gesperrt, verschwinden die entschlüsselten Einträge auch aus dem Arbeitsspeicher.',
   release050Reliable: 'Stabiler: Der Tresor kommt mit großen Fotos und Aufnahmen zurecht, ein Fehler legt nicht mehr die ganze App lahm, und das Mikrofon wird nach der Aufnahme wieder freigegeben.',
   release050Clarify: 'Klären: ↓ legt einen Eintrag in die Stille, statt ihn zu löschen. Gelöscht wird nur über die Löschen-Taste – in den Papierkorb, mit Rückgängig.',
   release050Browse: 'Stöbern ist nur Ansehen: Nichts wird verschoben, gemerkt oder ruhen gelassen.',

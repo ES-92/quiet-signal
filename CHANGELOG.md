@@ -5,11 +5,14 @@ All notable changes to Quiet Signal are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-18
+
 ### Changed
 - Tresor (#71): Beim Sperren verschwinden die bereits entschlüsselten Einträge und Bücher auch aus dem Arbeitsspeicher; ein Ladevorgang, der beim Sperren noch läuft, schreibt nichts mehr zurück.
 - „Jetzt sperren“ sperrt jetzt auch den Tresor: Der Schlüssel wird aus dem Speicher entfernt, danach braucht es PIN und Tresor-Passwort. Bisher blieb der Tresor offen und die PIN allein reichte.
 
 ### Added
+- Versionshinweise für 0.5.1 unter „Was ist neu“.
 - Tests für die Eingangstore: Sperrbildschirm (`SecurityProvider`: PIN, Tresor, beides zusammen, „Jetzt sperren“), Import/Export-Seite (JSON/CSV-Backup, Kindle, Readwise, Export und Wiedereinlesen des eigenen Backups) und zusätzliche Fälle für das Teilen-Ziel (Titel + Text + Link, leerer Inhalt, Weiterleitungen).
 
 ### Fixed
