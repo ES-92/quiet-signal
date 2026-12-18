@@ -44,8 +44,10 @@ export function notifySecurityChanged() {
   window.dispatchEvent(new Event('quiet-signal-security-changed'))
 }
 
+// "Lock now" locks everything that can be locked: the PIN view lock and, if a vault exists, its key in memory.
 export function lockAppNow() {
   window.dispatchEvent(new Event('quiet-signal-lock-now'))
+  if (isEncryptionEnabled()) lockEncryption()
 }
 
 export function hasPinLock() {
