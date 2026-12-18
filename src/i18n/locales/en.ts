@@ -174,6 +174,8 @@ export const en = {
   release030Encryption: 'Encryption: safer switching on and off, damaged entries no longer block the library, and security improvements for the encrypted vault.',
   release030Deck: 'Today’s stack fixes: no card is skipped after discarding, and undo brings the card back.',
   release030Capture: 'Quick capture keeps your draft.',
+  release051LockNow: '“Lock now” also locks the vault: getting back in takes the PIN and the vault password.',
+  release051Memory: 'When the vault is locked, the decrypted entries leave memory as well.',
   release050Reliable: 'More stable: the vault copes with large photos and recordings, an error no longer takes down the whole app, and the microphone is released after recording.',
   release050Clarify: 'Clarify: ↓ lets an entry rest instead of deleting it. Deleting only happens through the delete button, into the trash, with undo.',
   release050Browse: 'Browsing is just looking: nothing is moved, counted or put to rest.',
