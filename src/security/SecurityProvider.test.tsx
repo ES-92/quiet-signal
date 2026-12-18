@@ -247,9 +247,7 @@ describe('SecurityProvider', () => {
       expect(screen.queryByText(CONTENT)).not.toBeInTheDocument()
     })
 
-    // Characterization: "lock now" is the PIN lock only. With a vault but no PIN it does nothing,
-    // and the vault key stays in memory.
-    it('lässt den Tresor bei „Jetzt sperren“ offen, wenn keine PIN gesetzt ist', async () => {
+    it('sperrt bei „Jetzt sperren“ auch ohne PIN den Tresor', async () => {
       // Arrange
       await enableEncryption(PASSWORD)
       renderProvider()
@@ -258,8 +256,9 @@ describe('SecurityProvider', () => {
       act(() => lockAppNow())
 
       // Assert
-      expect(screen.getByText(CONTENT)).toBeInTheDocument()
-      expect(isEncryptionUnlocked()).toBe(true)
+      expect(screen.getByText(en.vaultLocked)).toBeInTheDocument()
+      expect(screen.queryByText(CONTENT)).not.toBeInTheDocument()
+      expect(isEncryptionUnlocked()).toBe(false)
     })
   })
 
@@ -289,11 +288,11 @@ describe('SecurityProvider', () => {
       await waitFor(() => expect(screen.getByText(CONTENT)).toBeInTheDocument())
     })
 
-    // Characterization: the PIN alone does not drop the vault key. After "lock now" the PIN is
-    // enough to get back in; the vault password is not asked again.
-    it('verlangt nach „Jetzt sperren“ nur die PIN, nicht erneut das Tresor-Passwort', async () => {
+    it('verlangt nach „Jetzt sperren“ wieder PIN und Tresor-Passwort', async () => {
       // Arrange
+      await upsertQuotes([makeQuote({ text: 'Geheimer Eintrag' })])
       await enableEncryption(PASSWORD)
+      await encryptAllQuotes()
       await setPinLock(PIN)
       renderProvider()
       submit(pinField(), PIN)
@@ -301,11 +300,25 @@ describe('SecurityProvider', () => {
 
       // Act
       act(() => lockAppNow())
+
+      // Assert
+      expect(screen.getByText(en.appLocked)).toBeInTheDocument()
+      expect(isEncryptionUnlocked()).toBe(false)
+      expect(await listQuotes()).toEqual([])
+
+      // Act
       submit(pinField(), PIN)
 
       // Assert
+      expect(await screen.findByText(en.vaultLocked)).toBeInTheDocument()
+      expect(screen.queryByText(CONTENT)).not.toBeInTheDocument()
+
+      // Act
+      submit(passwordField(), PASSWORD)
+
+      // Assert
       expect(await screen.findByText(CONTENT)).toBeInTheDocument()
-      expect(isEncryptionUnlocked()).toBe(true)
+      expect((await listQuotes()).map((quote) => quote.text)).toEqual(['Geheimer Eintrag'])
     })
   })
 })

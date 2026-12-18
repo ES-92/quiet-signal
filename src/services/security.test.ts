@@ -21,6 +21,7 @@ import {
   hasPinLock,
   isEncryptionEnabled,
   isEncryptionUnlocked,
+  lockAppNow,
   lockEncryption,
   setPinLock,
   verifyPin
@@ -424,5 +425,55 @@ describe('Base64-Kodierung', () => {
     for (const byte of bytes) binary += String.fromCharCode(byte)
     expect(encoded).toBe(btoa(binary))
     expect(decoded).toEqual(bytes)
+  })
+})
+
+describe('Jetzt sperren', () => {
+  it('entfernt den Tresor-Schlüssel aus dem Speicher und meldet Sperre und Änderung', async () => {
+    // Arrange
+    await enableEncryption('ein-langes-passwort')
+    const onLock = vi.fn()
+    const onChanged = vi.fn()
+    window.addEventListener('quiet-signal-lock-now', onLock)
+    window.addEventListener('quiet-signal-security-changed', onChanged)
+
+    // Act
+    lockAppNow()
+
+    // Assert
+    window.removeEventListener('quiet-signal-lock-now', onLock)
+    window.removeEventListener('quiet-signal-security-changed', onChanged)
+    expect(isEncryptionUnlocked()).toBe(false)
+    expect(isEncryptionEnabled()).toBe(true)
+    expect(onLock).toHaveBeenCalledTimes(1)
+    expect(onChanged).toHaveBeenCalledTimes(1)
+  })
+
+  it('lässt nach dem Sperren keine verschlüsselten Schreibzugriffe mehr zu', async () => {
+    // Arrange
+    await enableEncryption('ein-langes-passwort')
+
+    // Act
+    lockAppNow()
+
+    // Assert
+    await expect(encryptQuoteForStorage(makeQuote())).rejects.toThrow('Encryption is locked.')
+  })
+
+  it('meldet ohne Tresor nur die Sperre', () => {
+    // Arrange
+    const onLock = vi.fn()
+    const onChanged = vi.fn()
+    window.addEventListener('quiet-signal-lock-now', onLock)
+    window.addEventListener('quiet-signal-security-changed', onChanged)
+
+    // Act
+    lockAppNow()
+
+    // Assert
+    window.removeEventListener('quiet-signal-lock-now', onLock)
+    window.removeEventListener('quiet-signal-security-changed', onChanged)
+    expect(onLock).toHaveBeenCalledTimes(1)
+    expect(onChanged).not.toHaveBeenCalled()
   })
 })

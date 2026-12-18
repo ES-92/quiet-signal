@@ -100,6 +100,7 @@ Be clear about what each mechanism does and does not protect.
 
 - `setPinLock` stores `{ salt, hash }` in `localStorage` (key `quiet-signal-pin`); the hash is PBKDF2-SHA-256 (180,000 iterations) of the PIN.
 - `SecurityProvider` shows a lock screen until the PIN verifies. It hides the UI; it does **not** encrypt anything. Without the vault, entries sit unencrypted in IndexedDB and are readable through browser dev tools or the profile files.
+- "Lock now" (`lockAppNow`) shows the PIN lock screen again and, if a vault is enabled, also drops the vault key from memory, so getting back in needs the PIN and then the vault password. Unlocking the PIN screen alone never unlocks the vault.
 - The PIN is short (the UI only requires a minimum of 4 characters), so it has few combinations. Anyone who can read `localStorage` can brute-force the stored hash offline. Treat the PIN as protection against someone glancing at an unlocked device, nothing more.
 
 ### Vault: AES-GCM encryption at rest
