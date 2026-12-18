@@ -11,6 +11,8 @@ import {
   lockEncryption,
   setPinLock
 } from '../services/security'
+import { ImportExportPage } from '../pages/ImportExportPage'
+import { useQuoteStore } from '../store/useQuoteStore'
 import { makeQuote, resetFactories } from '../test/factories'
 import { renderWithProviders } from '../test/render'
 import { SecurityProvider } from './SecurityProvider'
@@ -319,6 +321,35 @@ describe('SecurityProvider', () => {
       // Assert
       expect(await screen.findByText(CONTENT)).toBeInTheDocument()
       expect((await listQuotes()).map((quote) => quote.text)).toEqual(['Geheimer Eintrag'])
+    })
+  })
+
+  describe('entschlüsselte Daten im Speicher', () => {
+    it('räumt die geladenen Einträge beim Sperren weg und lädt sie nach dem Entsperren neu', async () => {
+      // Arrange
+      await upsertQuotes([makeQuote({ text: 'Geheimer Eintrag' })])
+      await enableEncryption(PASSWORD)
+      await encryptAllQuotes()
+      renderWithProviders(
+        <SecurityProvider>
+          <ImportExportPage />
+        </SecurityProvider>
+      )
+      await screen.findByText('1 entry is available for export.')
+
+      // Act
+      act(() => lockEncryption())
+
+      // Assert
+      expect(screen.getByText(en.vaultLocked)).toBeInTheDocument()
+      expect(useQuoteStore.getState().quotes).toEqual([])
+
+      // Act
+      submit(passwordField(), PASSWORD)
+
+      // Assert
+      expect(await screen.findByText('1 entry is available for export.')).toBeInTheDocument()
+      expect(useQuoteStore.getState().quotes.map((quote) => quote.text)).toEqual(['Geheimer Eintrag'])
     })
   })
 })

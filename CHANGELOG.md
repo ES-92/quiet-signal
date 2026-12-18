@@ -6,6 +6,7 @@ All notable changes to Quiet Signal are documented here. Format loosely follows
 ## [Unreleased]
 
 ### Changed
+- Tresor (#71): Beim Sperren verschwinden die bereits entschlüsselten Einträge und Bücher auch aus dem Arbeitsspeicher; ein Ladevorgang, der beim Sperren noch läuft, schreibt nichts mehr zurück.
 - „Jetzt sperren“ sperrt jetzt auch den Tresor: Der Schlüssel wird aus dem Speicher entfernt, danach braucht es PIN und Tresor-Passwort. Bisher blieb der Tresor offen und die PIN allein reichte.
 
 ### Added

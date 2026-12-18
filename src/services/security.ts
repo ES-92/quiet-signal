@@ -180,6 +180,18 @@ async function dropObsoleteStagedRecord(password: string, activeSalt: string) {
   }
 }
 
+/**
+ * Calls the listener whenever the vault is locked (enabled, key not in memory). Holders of decrypted data use this to
+ * drop it; returns a function that removes the listener.
+ */
+export function onVaultLocked(listener: () => void) {
+  const handler = () => {
+    if (!isEncryptionUnlocked()) listener()
+  }
+  window.addEventListener('quiet-signal-security-changed', handler)
+  return () => window.removeEventListener('quiet-signal-security-changed', handler)
+}
+
 export function lockEncryption() {
   activeEncryptionKey = null
   notifySecurityChanged()

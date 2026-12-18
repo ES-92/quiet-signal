@@ -22,6 +22,7 @@ import {
   type ReviewSnapshot
 } from '../services/lifecycle'
 import { nextMorningISO } from '../services/review'
+import { isEncryptionUnlocked, onVaultLocked } from '../services/security'
 import {
   addThoughtPatch,
   adoptNotePatch,
@@ -89,7 +90,9 @@ export const useQuoteStore = create<QuoteStore>((set, get) => ({
   // `loading` stays true only until the first load has finished. Every action reloads afterwards, and flagging those reloads
   // as loading would swap the deck for the loading placeholder and back, remounting it under the user's hands.
   loadQuotes: async () => {
-    const quotes = await listQuotes()
+    const loaded = await listQuotes()
+    // A lock that lands while rows are still being decrypted must not let them back in.
+    const quotes = isEncryptionUnlocked() ? loaded : []
     set({ quotes, loading: false, loadedAt: Date.now() })
     // At startup with a non-empty library, and after the first write (every action reloads): keep the library from eviction.
     if (quotes.length > 0) void requestPersistentStorage()
@@ -261,3 +264,6 @@ export const useQuoteStore = create<QuoteStore>((set, get) => ({
   setFilters: (patch) => set((state) => ({ filters: { ...state.filters, ...patch } })),
   resetFilters: () => set({ filters: emptyFilters })
 }))
+
+// A locked vault means locked: the decrypted entries leave memory with the key. Pages reload after unlocking.
+onVaultLocked(() => useQuoteStore.setState({ quotes: [], loading: true }))
