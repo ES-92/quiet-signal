@@ -5,6 +5,12 @@ All notable changes to Quiet Signal are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+- Tests für die Eingangstore: Sperrbildschirm (`SecurityProvider`: PIN, Tresor, beides zusammen, „Jetzt sperren“), Import/Export-Seite (JSON/CSV-Backup, Kindle, Readwise, Export und Wiedereinlesen des eigenen Backups) und zusätzliche Fälle für das Teilen-Ziel (Titel + Text + Link, leerer Inhalt, Weiterleitungen).
+
+### Fixed
+- Entwicklung: `npm run lint` schlägt nach `npm run coverage` nicht mehr fehl; der Ordner `coverage/` wird von ESLint und Git ignoriert.
+
 ## [0.5.0] - 2026-12-18
 
 ### Added
