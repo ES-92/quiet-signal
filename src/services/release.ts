@@ -11,6 +11,10 @@ export interface ReleaseNote {
 
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: '0.5.0',
+    items: ['release050Reliable', 'release050Clarify', 'release050Browse', 'release050Onboarding', 'release050Names']
+  },
+  {
     version: '0.4.0',
     items: ['release040Gestures', 'release040Thoughts', 'release040Rest', 'release040Favourites', 'release040Calmer', 'release040Updates']
   },
