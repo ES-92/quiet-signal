@@ -2,13 +2,13 @@ import { BookMarked, Heart, Pencil, Sun, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AudioPlayer } from '../components/AudioRecorder'
-import { ConfirmSheet } from '../components/ConfirmSheet'
 import { EntryInfoLine } from '../components/EntryInfoLine'
 import { PhotoPreview } from '../components/PhotoCapture'
 import { QuoteForm } from '../components/QuoteForm'
 import { ThoughtList } from '../components/thoughts/ThoughtList'
 import { ThoughtSheet } from '../components/thoughts/ThoughtSheet'
 import { useI18n } from '../i18n/useI18n'
+import { quoted } from '../i18n/quotes'
 import { statusChangePatch } from '../services/lifecycle'
 import { useBookStore } from '../store/useBookStore'
 import { useQuoteStore } from '../store/useQuoteStore'
@@ -16,13 +16,12 @@ import { useToastStore } from '../store/useToastStore'
 import { quoteStatus, type QuoteInput, type Thought } from '../types/quote'
 
 export function QuoteDetailPage() {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const { id } = useParams()
   const navigate = useNavigate()
-  const { quotes, loadQuotes, saveQuote, toggleFavorite, removeQuote, addThought, editThought, removeThought, restoreThought, adoptNote, undoAdoptNote, wakeQuote } = useQuoteStore()
+  const { quotes, loadQuotes, saveQuote, toggleFavorite, discardQuote, restoreQuote, addThought, editThought, removeThought, restoreThought, adoptNote, undoAdoptNote, wakeQuote } = useQuoteStore()
   const { showToast } = useToastStore()
   const { books, loadBooks } = useBookStore()
-  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   const [thoughtSheetOpen, setThoughtSheetOpen] = useState(false)
   const [editing, setEditing] = useState(false)
   const editButtonRef = useRef<HTMLButtonElement>(null)
@@ -112,15 +111,15 @@ export function QuoteDetailPage() {
     })
   }
 
+  // Like the card menu on Today: the entry moves to the trash with undo; only the trash deletes permanently.
   async function handleDelete() {
     if (!id) return
-    setDeleteConfirmOpen(true)
-  }
-
-  async function confirmDeleteQuote() {
-    if (!id) return
-    await removeQuote(id)
-    setDeleteConfirmOpen(false)
+    if (!(await attempt(() => discardQuote(id)))) return
+    showToast({
+      message: t('discardedToast'),
+      actionLabel: t('undo'),
+      onAction: () => void attempt(() => restoreQuote(id))
+    })
     navigate('/library')
   }
 
@@ -134,7 +133,7 @@ export function QuoteDetailPage() {
             </div>
           )}
           {quote.text ? (
-            <blockquote className="mt-3 break-words font-serif text-3xl leading-tight sm:text-5xl">"{quote.text}"</blockquote>
+            <blockquote className="mt-3 break-words font-serif text-3xl leading-tight sm:text-5xl">{quoted(quote.text, quote.author, language)}</blockquote>
           ) : (
             <h1 className="mt-3 break-words font-serif text-3xl leading-tight sm:text-5xl">{quote.imageDataUrl ? t('untitledPhotoNote') : t('untitledVoiceNote')}</h1>
           )}
@@ -219,15 +218,6 @@ export function QuoteDetailPage() {
         </section>
       )}
       {thoughtSheetOpen && <ThoughtSheet thoughts={sortedThoughts} onSave={saveThought} onClose={() => setThoughtSheetOpen(false)} />}
-      <ConfirmSheet
-        open={deleteConfirmOpen}
-        title={t('delete')}
-        description={t('deleteQuoteConfirm')}
-        confirmLabel={t('delete')}
-        cancelLabel={t('cancel')}
-        onClose={() => setDeleteConfirmOpen(false)}
-        onConfirm={confirmDeleteQuote}
-      />
     </div>
   )
 }
